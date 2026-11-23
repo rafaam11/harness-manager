@@ -204,6 +204,33 @@ describe("capture 계획과 적용", () => {
     expect(local.plugins.claude.enabled).toEqual(["secret@acme"]);
   });
 
+  it("플러그인: 마켓플레이스 ref는 `<url>#<ref>`로 남기고, ref가 없는 GitHub 저장소만 owner/repo로 줄인다", async () => {
+    const settingsFile = path.join(ctx.claudeHome, "settings.json");
+    const settings = JSON.parse(read(settingsFile));
+    settings.extraKnownMarketplaces = {
+      ...settings.extraKnownMarketplaces,
+      "linear-cli": { source: { source: "git", url: "https://github.com/schpet/linear-cli.git", ref: "v3.1.0" } },
+      pinned: { source: { source: "github", repo: "o/pinned", ref: "v2" } },
+      plain: { source: { source: "git", url: "https://github.com/o/plain.git" } },
+    };
+    write(settingsFile, settings);
+    fs.appendFileSync(
+      path.join(ctx.codexHome, "config.toml"),
+      ["[marketplaces.team]", 'source_type = "git"', 'source = "https://github.com/o/team.git"', 'ref = "main"', ""].join("\n"),
+    );
+    await applyAll(["plugins"]);
+    const manifest = JSON.parse(read(repoPath("manifest/plugins.json")));
+    const sources = Object.fromEntries(
+      manifest.marketplaces.map((entry: { name: string; source: unknown }) => [entry.name, entry.source]),
+    );
+    expect(sources["linear-cli"]).toEqual({ kind: "git", url: "https://github.com/schpet/linear-cli.git#v3.1.0" });
+    expect(sources.pinned).toEqual({ kind: "git", url: "https://github.com/o/pinned.git#v2" });
+    expect(sources.plain).toEqual({ kind: "github", repo: "o/plain" });
+    expect(sources.team).toEqual({ kind: "git", url: "https://github.com/o/team.git#main" });
+    // manifest에 이미 같은 표현으로 적혀 있으면 다시 capture해도 바뀌지 않는다.
+    expect((await plan(["plugins"])).plugins!.applicable).toBe(false);
+  });
+
   it("MCP: 홈 경로는 ~로, env 값은 자리표시로, 같은 이름은 provider를 합치고 jk와 http는 뺀다", async () => {
     await applyAll(["mcp"]);
     const manifest = JSON.parse(read(repoPath("manifest/mcp.json")));

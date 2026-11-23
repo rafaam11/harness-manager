@@ -367,25 +367,38 @@ function githubRepoFromUrl(url: string): string | null {
   return match ? match[1]! : null;
 }
 
+function refOf(value: unknown): string | null {
+  return typeof value === "string" && value !== "" ? value : null;
+}
+
+/**
+ * 두 CLI 모두 `plugin marketplace add <url>#<ref>`를 받아 url과 ref를 따로 저장하므로, ref가 있으면 그 형식으로
+ * 되돌려 적는다. ref를 버리면 새 PC는 기본 브랜치를 받는데, 태그에만 marketplace.json이 있는 저장소
+ * (schpet/linear-cli v3.1.0처럼)는 그러면 설치가 실패한다. ref가 없을 때만 GitHub 저장소를 owner/repo로 줄인다.
+ */
+function gitSource(url: string, ref: string | null): MarketplaceSource {
+  if (ref) return { kind: "git", url: `${url}#${ref}` };
+  const repo = githubRepoFromUrl(url);
+  return repo ? { kind: "github", repo } : { kind: "git", url };
+}
+
 /** directory 소스는 개인 경로라 공개할 수 없다. 단, 이 레포 자신은 `self`다. */
 function claudeMarketplaceSource(name: string, source: unknown): MarketplaceSource | null {
   if (name === SELF_MARKETPLACE) return { kind: "self" };
   if (!isRecord(source)) return null;
-  if (source.source === "github" && typeof source.repo === "string") return { kind: "github", repo: source.repo };
-  if (source.source === "git" && typeof source.url === "string") {
-    const repo = githubRepoFromUrl(source.url);
-    return repo ? { kind: "github", repo } : { kind: "git", url: source.url };
+  if (source.source === "github" && typeof source.repo === "string") {
+    const ref = refOf(source.ref);
+    // manifest의 github 형식은 owner/repo만 담아 ref를 둘 곳이 없다. 그래서 같은 저장소의 git URL로 적는다.
+    return ref ? gitSource(`https://github.com/${source.repo}.git`, ref) : { kind: "github", repo: source.repo };
   }
+  if (source.source === "git" && typeof source.url === "string") return gitSource(source.url, refOf(source.ref));
   return null;
 }
 
 function codexMarketplaceSource(name: string, table: unknown): MarketplaceSource | null {
   if (name === SELF_MARKETPLACE) return { kind: "self" };
   if (!isRecord(table) || typeof table.source !== "string") return null;
-  if (table.source_type === "git") {
-    const repo = githubRepoFromUrl(table.source);
-    return repo ? { kind: "github", repo } : { kind: "git", url: table.source };
-  }
+  if (table.source_type === "git") return gitSource(table.source, refOf(table.ref));
   return null;
 }
 
