@@ -20,6 +20,16 @@
         "claude",
         "codex"
       ]
+    },
+    {
+      "name": "linear-cli",
+      "source": {
+        "kind": "git",
+        "url": "https://github.com/schpet/linear-cli.git#v3.1.0"
+      },
+      "providers": [
+        "claude"
+      ]
     }
   ],
   "claude": {
@@ -32,7 +42,8 @@
       "codex-watch@jinmin",
       "mcw-companion@jinmin",
       "mcw-chips@jinmin",
-      "jinmin-skills@jinmin"
+      "jinmin-skills@jinmin",
+      "linear-cli@linear-cli"
     ]
   },
   "codex": {
