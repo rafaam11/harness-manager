@@ -13,7 +13,7 @@ export function PageHeader({ title, meta, children }: { title: string; meta?: Re
   return (
     <div className="page-head">
       <h2>{title}</h2>
-      {meta !== undefined && <span className="page-head-meta">{meta}</span>}
+      {meta !== undefined && <span className="page-head-meta" title={typeof meta === "string" ? meta : undefined}>{meta}</span>}
       {children && <div className="page-head-actions">{children}</div>}
     </div>
   );

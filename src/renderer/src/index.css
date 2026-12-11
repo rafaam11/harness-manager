@@ -133,7 +133,13 @@
   .pc-detail { display: none; position: absolute; z-index: 9; inset: 0 0 0 auto; width: min(460px, 100%); box-shadow: -10px 0 30px rgb(0 0 0 / 25%); }
   .pc-detail[data-open="true"] { display: flex; }
 }
+/* 낮은 창(예: 900×600 창을 125%로 확대)에서는 머리 영역이 목록 높이를 다 먹어 행이 하나도 들어가지 않았다.
+   상태 문구는 한 줄로 줄이고 배너는 한 줄 높이에서 스크롤한다. 전체 문구는 title과 스크롤로 볼 수 있다. */
 @media (max-height: 600px) {
+  .pc-page > .page-head { flex-wrap: nowrap; }
+  .pc-page > .page-head .page-head-meta { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pc-page > .page-head .page-head-actions { flex-wrap: nowrap; }
+  .pc-page > .banner { max-height: 36px; }
   .pc-modal { padding: 10px; }
   .pc-editor { gap: 6px; }
   .pc-review-summary { font: var(--type-secondary); }
