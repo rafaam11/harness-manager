@@ -30,3 +30,6 @@ launcher/HarnessManagerLauncher.spec
 *.tsbuildinfo
 
 CLAUDE.local.md
+
+# 내려받은 CI 실패 산출물(Playwright trace 등)
+.tmp-ci-*/

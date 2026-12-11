@@ -1,5 +1,7 @@
 # AGENTS.md
 
+> **이관 중(2026-12-11~).** 이 앱의 기능은 multi-cli-work(MCW)로 옮기는 중이다. 계획: MCW `docs/superpowers/plans/2026-12-11-harness-manager-absorption.md`. 이 레포는 버그 수정과 이관에 필요한 변경만 받는다. 새 기능은 MCW에 만든다.
+
 ## v5 CLI 설정·확장
 
 - `이 PC`의 공통 / Claude Code / Codex 탭을 사용한다. CLI별 인식 목록 / 설정 / 확장으로 책임을 나눈다. 첫 방문은 Codex 인식 목록이며 마지막 CLI 선택과 검색을 기억한다. 공통은 공유 기준을 관리한다.
