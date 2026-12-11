@@ -25,6 +25,7 @@ import { gitConfigSetArgs, powershellProfilePath, readGitConfig, stripBom } from
 import { writeFileChecked } from "../capture/capture.js";
 import { tildify } from "../capture/exposure.js";
 import { SELF_MARKETPLACE } from "../capture/targets.js";
+import { jinminSource } from "../jinmin-source.js";
 import { nodeRuntimeCommand, TERMINAL_NOTICE } from "../node-runtime.js";
 import { splitMarkdownSections, stableJson, unifiedDiff, withTrailingNewline } from "../capture/text.js";
 import { defaultDoctorContext, loadManifests, managedKeys, runDoctorWith, type DoctorContext, type Manifests } from "../doctor/doctor.js";
@@ -41,7 +42,6 @@ export interface InstallContext extends DoctorContext {
   logDir?: string;
 }
 
-export const SELF_GITHUB_SOURCE = "rafaam11/harness-manager";
 const PACKAGE_TIMEOUT_MS = 15 * 60_000;
 const COMMAND_TIMEOUT_MS = 5 * 60_000;
 
@@ -371,7 +371,7 @@ function gitconfigStep(rank: number): StepDef {
 // ───────────────────────────── 마켓플레이스·플러그인 ─────────────────────────────
 
 function marketplaceSource(ctx: InstallContext, entry: MarketplaceEntry): string {
-  if (entry.source.kind === "self") return ctx.selfSource === "directory" && ctx.repoRoot ? ctx.repoRoot : SELF_GITHUB_SOURCE;
+  if (entry.source.kind === "self") return jinminSource(ctx.selfSource, ctx.repoRoot, ctx.env);
   return entry.source.kind === "github" ? entry.source.repo : entry.source.url;
 }
 

@@ -4,6 +4,7 @@ import type { ProviderId } from "@shared/provider-types";
 import type { PluginsSnapshot } from "@shared/api-types";
 import type { CliSettingsDefinition, ExtensionDescriptor, ExtensionEdit, SettingsEdit, SettingsSnapshot, SettingDescriptor } from "@shared/cli-settings-types";
 import { RequestError } from "../../ipc-validation.js";
+import { jinminSource } from "../jinmin-source.js";
 import type { InstallContext } from "../install/engine.js";
 import type { CommandSpec } from "../install/exec.js";
 import { readProfileFile, profileFile, readDocument, documentFingerprint, stringify, transferProblem } from "../profile-document.js";
@@ -113,7 +114,7 @@ export class CliSettingsService {
       definition.extensions = definition.extensions.filter(e => e.provider !== extension.provider || e.id !== extension.id);
       definition.extensions.push(extension); effective.extensions.push(extension);
       const registry = extension.provider === "claude" ? JSON.parse(await readProfileFile(ctx.claudeHome, "plugins/known_marketplaces.json") ?? "{}") : (parseToml(await readProfileFile(ctx.codexHome, "config.toml") ?? "") as any).marketplaces ?? {};
-      if (!d.installed && extension.enabled && extension.id.endsWith("@jinmin") && !registry.jinmin) commands.push({ command: extension.provider, args: ["plugin", "marketplace", "add", ctx.selfSource === "directory" && ctx.repoRoot ? ctx.repoRoot : "rafaam11/harness-manager"], timeoutMs: 120_000 });
+      if (!d.installed && extension.enabled && extension.id.endsWith("@jinmin") && !registry.jinmin) commands.push({ command: extension.provider, args: ["plugin", "marketplace", "add", jinminSource(ctx.selfSource, ctx.repoRoot, ctx.env)], timeoutMs: 120_000 });
       if (extension.enabled && !d.installed) commands.push({ command: extension.provider, args: ["plugin", extension.provider === "claude" ? "install" : "add", extension.id, ...(extension.provider === "claude" ? ["--scope", "user"] : [])], timeoutMs: 120_000 });
       else if (extension.provider === "claude" && d.installed && d.enabled !== extension.enabled) commands.push({ command: "claude", args: ["plugin", extension.enabled ? "enable" : "disable", extension.id, "--scope", "user"], timeoutMs: 120_000 });
     }

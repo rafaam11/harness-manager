@@ -180,12 +180,14 @@ describe("doctor", () => {
     expect(checks["plugins.leftover.cache"]!.state).toBe("drift");
   });
 
-  it("레포 폴더를 가리키는 self 마켓플레이스는 정상이다", async () => {
-    write(path.join(ctx.claudeHome, "plugins", "known_marketplaces.json"), {
-      jinmin: { source: { source: "directory", path: `${ctx.repoRoot}${path.sep}` } },
-    });
-    const checks = checksOf(await runDoctorWith(ctx), "plugins");
-    expect(checks["plugins.marketplace.jinmin.claude"]!.state).toBe("ok");
+  it("multi-cli-work 폴더를 가리키는 self 마켓플레이스는 정상이고, 이 레포를 가리키면 drift다", async () => {
+    const mcw = path.join(path.dirname(ctx.repoRoot!), "multi-cli-work");
+    write(path.join(mcw, ".claude-plugin", "marketplace.json"), { name: "jinmin", plugins: [] });
+    const known = path.join(ctx.claudeHome, "plugins", "known_marketplaces.json");
+    write(known, { jinmin: { source: { source: "directory", path: `${mcw}${path.sep}` } } });
+    expect(checksOf(await runDoctorWith(ctx), "plugins")["plugins.marketplace.jinmin.claude"]!.state).toBe("ok");
+    write(known, { jinmin: { source: { source: "directory", path: ctx.repoRoot } } });
+    expect(checksOf(await runDoctorWith(ctx), "plugins")["plugins.marketplace.jinmin.claude"]!.state).toBe("drift");
   });
 
   it("스킬: 외부 스킬 설치, 깨진 링크, 플러그인으로 옮겨진 스킬의 낡은 사본을 잡는다", async () => {

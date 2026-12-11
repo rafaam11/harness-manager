@@ -1,3 +1,5 @@
+> **옮겼다(2026-12-11).** 이 폴더의 원본은 [multi-cli-work](https://github.com/rafaam11/multi-cli-work) `mods/`다. 여기는 고치지 않는다.
+
 # jinmin — Claude Code mod 실험장
 
 Claude Code mods(hooks-module 플러그인) 실험을 모아 두는 곳. 마켓플레이스 `jinmin`은 이 레포 루트의 `.claude-plugin/marketplace.json`이고, mod는 이 폴더(`mods/`)에, 스킬 플러그인은 `plugins/`에 있다. 예전 jinmin-mods 레포에서 옮겨 왔다.

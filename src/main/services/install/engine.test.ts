@@ -127,6 +127,8 @@ beforeEach(() => {
       { id: "cua-driver", name: "cua-driver", profiles: ["dev"], install: { kind: "manual", ref: "공식 설치 명령 확인 필요" }, verify: { command: "cua-driver", args: ["doctor"] } },
     ],
   });
+  // jinmin 마켓플레이스는 레포 옆 multi-cli-work 폴더에 있다(jinmin-source.ts).
+  write(path.join(root, "multi-cli-work", ".claude-plugin", "marketplace.json"), { name: "jinmin", plugins: [] });
   write(path.join(repo, "manifest", "plugins.json"), {
     schemaVersion: 1,
     marketplaces: [{ name: "jinmin", source: { kind: "self" }, providers: ["claude", "codex"] }],
@@ -269,7 +271,7 @@ describe("install 엔진", () => {
     expect(byId["tools.cua-driver"]).toMatchObject({ manual: true, actionable: false });
     expect(byId["plugins.marketplace.jinmin.claude"]!.actions.map((action) => action.summary)).toEqual([
       "claude plugin marketplace remove jinmin",
-      `claude plugin marketplace add ${ctx.repoRoot}`,
+      `claude plugin marketplace add ${path.join(path.dirname(ctx.repoRoot!), "multi-cli-work")}`,
       "다시 붙인 뒤 빠진 플러그인을 바로 다시 설치합니다: jinmin-skills@jinmin",
     ]);
     // 비밀 env 값은 미리보기에 나오지 않는다.
@@ -349,11 +351,17 @@ describe("install 엔진", () => {
     expect(result.results[0]).toMatchObject({ outcome: "done" });
     expect(commands).toEqual([
       "claude plugin marketplace remove jinmin",
-      `claude plugin marketplace add ${ctx.repoRoot}`,
+      `claude plugin marketplace add ${path.join(path.dirname(ctx.repoRoot!), "multi-cli-work")}`,
       "claude plugin install hud@jinmin --scope user",
       "claude plugin install jinmin-skills@jinmin --scope user",
     ]);
     expect(readJson(settingsPath).enabledPlugins).toEqual({ "hud@jinmin": true, "jinmin-skills@jinmin": true });
+  });
+
+  it("multi-cli-work 폴더가 없으면 directory 설정이어도 GitHub 소스로 붙인다", async () => {
+    fs.rmSync(path.join(path.dirname(ctx.repoRoot!), "multi-cli-work"), { recursive: true, force: true });
+    await runInstallWith(ctx, ["plugins.marketplace.jinmin.claude"], () => undefined, new AbortController().signal);
+    expect(commands).toContain("claude plugin marketplace add rafaam11/multi-cli-work");
   });
 
   it("새 PC: AGENTS.md가 없으면 로컬 개인 부분과 공개 블록으로 만든다", async () => {

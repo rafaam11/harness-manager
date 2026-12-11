@@ -33,6 +33,7 @@ import { findBrokenLinks, findDuplicateSkills, findLeftovers, skillDirs, type Cl
 import { readAppSettings } from "../settings.js";
 import { tildify } from "../capture/exposure.js";
 import { SELF_MARKETPLACE } from "../capture/targets.js";
+import { JINMIN_GITHUB_SOURCE, jinminDirectory } from "../jinmin-source.js";
 import { getPath, normalizeNewlines, splitMarkdownSections } from "../capture/text.js";
 
 /** doctor가 보는 위치와 바깥 세계. 테스트는 전부 바꿔 끼운다. */
@@ -62,7 +63,6 @@ export interface DoctorContext {
   now(): Date;
 }
 
-const SELF_GITHUB_REPO = "rafaam11/harness-manager";
 
 // ───────────────────────────── 읽기 도우미 ─────────────────────────────
 
@@ -355,12 +355,13 @@ async function checkCodex(ctx: DoctorContext, manifests: Manifests): Promise<Doc
 
 function selfSourceState(ctx: DoctorContext, kind: string, location: string): { state: DoctorCheck["state"]; detail: string } {
   if (kind === "directory") {
-    return ctx.repoRoot && samePath(location, ctx.repoRoot)
-      ? { state: "ok", detail: `이 레포 폴더(directory)` }
+    const want = jinminDirectory(ctx.repoRoot, ctx.env);
+    return want && samePath(location, want)
+      ? { state: "ok", detail: `multi-cli-work 폴더(directory)` }
       : { state: "drift", detail: `다른 폴더를 가리킵니다: ${tildify(location, ctx.home)}` };
   }
-  return location.toLowerCase().includes(SELF_GITHUB_REPO)
-    ? { state: "ok", detail: `GitHub ${SELF_GITHUB_REPO}` }
+  return location.toLowerCase().includes(JINMIN_GITHUB_SOURCE)
+    ? { state: "ok", detail: `GitHub ${JINMIN_GITHUB_SOURCE}` }
     : { state: "drift", detail: `다른 소스를 가리킵니다: ${location}` };
 }
 

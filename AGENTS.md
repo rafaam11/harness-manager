@@ -74,7 +74,7 @@
 - **레포 일괄 최신화(repo-sync)는 역할을 나눈다(M3.5).** HM은 경로 목록을 받는 엔진과 `hm repos sync` CLI를 맡고, 업무 프로젝트→레포 해석·버튼·세션 시작 트리거는 mcw가 맡는다. HM에는 이 기능의 화면이 없다. 계약은 `docs/contracts/repo-sync.md`가 단일 출처이고, mcw의 대체 구현(HM이 없는 PC)도 그 판정 순서를 따른다.
 - **jk-external-api를 흡수한다(M12, v3 릴리스 뒤).** 앱 기능 "외부 API" 섹션으로 다시 만들고 소스는 단순 복사한다. 공개 사이트, Worker, 주간 자동 PR은 폐기하고 원 레포는 archive한다.
 - **statusLine은 jinmin-hud로 확정했다.** claude-hud 플러그인·마켓플레이스와 `statusLine` 키는 제거했으므로 capture 초기값에 넣지 않는다.
-- **마켓플레이스 소스는 PC마다 고른다.** 개발 PC는 레포 폴더를 가리키는 `directory` 소스(수정 후 `/reload-plugins`로 즉시 반영), 새 PC는 GitHub 소스 `rafaam11/harness-manager`를 쓴다. manifest와 위저드에서 선택할 수 있게 한다.
+- **마켓플레이스 소스는 PC마다 고른다.** 개발 PC는 multi-cli-work 레포 폴더를 가리키는 `directory` 소스(수정 후 `/reload-plugins`로 즉시 반영), 새 PC는 GitHub 소스 `rafaam11/multi-cli-work`를 쓴다. 2026-12-11부터 마켓플레이스 원본은 MCW이고, 이 레포의 `mods/`·`plugins/`는 이관이 끝날 때까지 남겨 둔 사본이다(해석은 `services/jinmin-source.ts`). manifest와 위저드에서 선택할 수 있게 한다.
 
 ### mod·플러그인 규약
 - **`mods/*`의 `plugin.json`에는 version이 있다. mod를 고칠 때마다 version을 올린다.** GitHub 소스에서는 version이 그대로면 `claude plugin update`가 "already at the latest"로 건너뛴다. version을 빼서 커밋 SHA를 따라가게 할 수도 있지만, 지금은 version 범프 규약을 유지한다. `plugins/*`(스킬 플러그인)에는 version을 두지 않는다.
